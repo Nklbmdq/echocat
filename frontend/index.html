@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EchoChat - Real-time Messaging</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="logo">
+                <i class="fas fa-comment-dots logo-icon"></i>
+                <div class="logo-text">EchoChat</div>
+            </div>
+            <div class="user-info">
+                <div class="username" id="currentUsername">Guest</div>
+                <div class="user-avatar" id="currentUserAvatar">G</div>
+                <i class="fas fa-moon header-icon" id="themeToggle"></i>
+                <i class="fas fa-sign-out-alt header-icon" id="logoutBtn"></i>
+            </div>
+        </header>
+
+        <div class="main-content">
+            <div class="sidebar">
+                <div class="sidebar-header">
+                    <div class="sidebar-title">Friends</div>
+                    <button class="add-friend-btn" id="addFriendBtn">
+                        <i class="fas fa-user-plus"></i>
+                    </button>
+                </div>
+                
+                <div class="search-container">
+                    <div class="search-box">
+                        <i class="fas fa-search"></i>
+                        <input type="text" placeholder="Search friends" id="searchFriends">
+                    </div>
+                </div>
+                
+                <div class="tabs">
+                    <div class="tab active" data-tab="friends">Friends</div>
+                    <div class="tab" data-tab="requests">Requests</div>
+                </div>
+                
+                <div class="friends-list" id="friendsList"></div>
+                <div class="requests-list" id="requestsList" style="display: none;"></div>
+            </div>
+
+            <div class="chat-area">
+                <div class="chat-header">
+                    <div class="chat-avatar" id="chatAvatar">S</div>
+                    <div class="chat-info">
+                        <div class="chat-name" id="chatName">Select a friend</div>
+                        <div class="chat-status" id="chatStatus">No friend selected</div>
+                    </div>
+                    <div class="header-info">
+                        <i class="fas fa-phone header-icon" id="callBtn"></i>
+                        <i class="fas fa-video header-icon" id="videoCallBtn"></i>
+                        <i class="fas fa-ellipsis-v header-icon"></i>
+                    </div>
+                </div>
+
+                <div class="chat-messages" id="chatMessages"></div>
+
+                <div class="message-input">
+                    <div class="input-container">
+                        <i class="far fa-smile input-icon" id="emojiBtn"></i>
+                        <input type="text" placeholder="Type a message" id="messageInput">
+                        <i class="fas fa-paperclip input-icon" id="attachBtn"></i>
+                        <i class="fas fa-microphone input-icon" id="voiceBtn"></i>
+                    </div>
+                </div>
+                
+                <div class="emoji-picker" id="emojiPicker"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Login Modal -->
+    <div class="modal" id="loginModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Welcome to EchoChat</h2>
+                <p>Login to your account</p>
+            </div>
+            
+            <div class="form-group">
+                <label for="loginUsername">Username</label>
+                <input type="text" id="loginUsername" placeholder="Enter your username">
+            </div>
+            
+            <div class="form-group">
+                <label for="loginPassword">Password</label>
+                <input type="password" id="loginPassword" placeholder="Enter your password">
+            </div>
+            
+            <button class="btn btn-primary" id="loginBtn">Login</button>
+            
+            <div class="switch-form">
+                Don't have an account? <a href="#" id="showSignup">Sign up</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Signup Modal -->
+    <div class="modal" id="signupModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Create Account</h2>
+                <p>Sign up to join EchoChat</p>
+            </div>
+            
+            <div class="form-group">
+                <label for="signupUsername">Username</label>
+                <input type="text" id="signupUsername" placeholder="Choose a username">
+            </div>
+            
+            <div class="form-group">
+                <label for="signupPassword">Password</label>
+                <input type="password" id="signupPassword" placeholder="Create a password">
+            </div>
+            
+            <div class="form-group">
+                <label for="signupConfirmPassword">Confirm Password</label>
+                <input type="password" id="signupConfirmPassword" placeholder="Confirm your password">
+            </div>
+            
+            <div class="captcha-container">
+                <canvas id="captchaCanvas" width="200" height="60"></canvas>
+                <button id="refreshCaptcha"><i class="fas fa-sync-alt"></i></button>
+            </div>
+            
+            <div class="form-group">
+                <label for="captchaInput">Enter CAPTCHA</label>
+                <input type="text" id="captchaInput" placeholder="Enter the characters above">
+            </div>
+            
+            <button class="btn btn-primary" id="signupBtn">Create Account</button>
+            
+            <div class="captcha-message" id="captchaMessage"></div>
+            
+            <div class="switch-form">
+                Already have an account? <a href="#" id="showLogin">Login</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Friend Modal -->
+    <div class="modal" id="addFriendModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Add Friend</h2>
+                <p>Send a friend request</p>
+            </div>
+            
+            <div class="form-group">
+                <label for="friendUsername">Username</label>
+                <input type="text" id="friendUsername" placeholder="Enter username">
+            </div>
+            
+            <button class="btn btn-primary" id="sendRequestBtn">Send Request</button>
+            <button class="btn btn-secondary" id="closeAddFriend">Cancel</button>
+        </div>
+    </div>
+
+    <!-- Call UI -->
+    <div class="call-ui" id="callUI">
+        <div class="caller-info">
+            <div class="caller-avatar" id="callerAvatar">S</div>
+            <div class="caller-name" id="callerName">Friend Name</div>
+            <div class="call-status" id="callStatus">Calling...</div>
+        </div>
+        <div class="call-controls">
+            <div class="call-btn mute-call" id="muteCallBtn">
+                <i class="fas fa-microphone"></i>
+            </div>
+            <div class="call-btn end-call" id="endCallBtn">
+                <i class="fas fa-phone"></i>
+            </div>
+            <div class="call-btn speaker-call" id="speakerCallBtn">
+                <i class="fas fa-volume-up"></i>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
